@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.55.3 (2026-11-29)
+
+Patch release on VGI protocol 3.4. The wire protocol is unchanged.
+
+### Fixes
+
+- **Binds no longer crash on Python 3.13.** `BindRequest.deserialize_from_bytes` (since 0.55.0) and `IndexCreateRequest.serialize_to_bytes` (since 0.48.0) called zero-argument `super()` inside `@dataclass(slots=True)` classes. On Python 3.13, `slots=True` rebuilds the class but leaves `super()`'s `__class__` cell pointing at the original, so the first bind from DuckDB failed with `TypeError: super(type, obj): obj (type BindRequest) is not an instance or subtype of type (BindRequest)`. Python 3.14 fixes the cell (gh-90562), which is why CI's 3.14 legs and the existing tests never saw it. Both now use explicit `super(Cls, …)`. New tests round-trip both requests, and a source scan fails on any version if a slots dataclass in `vgi` uses zero-argument `super()` again.
+
 ## 0.55.2 (2026-11-25)
 
 Patch release on VGI protocol 3.4. The wire protocol is unchanged.

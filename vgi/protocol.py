@@ -350,7 +350,9 @@ class BindRequest(ArrowSerializableDataclass):
     @classmethod
     def deserialize_from_bytes(cls, data: bytes, ipc_validation: IpcValidation = IpcValidation.FULL) -> BindRequest:
         """Decode a bind request and keep the bytes it was decoded from."""
-        request = super().deserialize_from_bytes(data, ipc_validation)
+        # Explicit super(): slots=True rebuilds the class, so on Python <= 3.13 the
+        # zero-argument form names the pre-slots class and raises TypeError.
+        request = super(BindRequest, cls).deserialize_from_bytes(data, ipc_validation)
         object.__setattr__(request, "_wire", (id(request), bytes(data)))
         return request
 
@@ -1518,7 +1520,7 @@ class IndexCreateRequest(ArrowSerializableDataclass):
     def serialize_to_bytes(self) -> bytes:
         """Revalidate mutable nested records before dispatch."""
         self.__post_init__()
-        return super().serialize_to_bytes()
+        return super(IndexCreateRequest, self).serialize_to_bytes()
 
 
 # ---------------------------------------------------------------------------
